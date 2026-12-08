@@ -41,15 +41,15 @@
 // #define LOG_TWAI_RX log_e
 
 #ifndef LOG_TWAI
-# define LOG_TWAI
+# define LOG_TWAI(...) do {} while (0)
 #endif
 
 #ifndef LOG_TWAI_TX
-# define LOG_TWAI_TX
+# define LOG_TWAI_TX(...) do {} while (0)
 #endif
 
 #ifndef LOG_TWAI_RX
-# define LOG_TWAI_RX
+# define LOG_TWAI_RX(...) do {} while (0)
 #endif
 
 #if CONFIG_TWAI_ISR_IN_IRAM || CONFIG_TWAI_ISR_CACHE_SAFE
