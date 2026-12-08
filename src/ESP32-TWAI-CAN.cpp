@@ -491,20 +491,23 @@ bool TwaiCAN::begin(TwaiSpeed              twaiSpeed,
         setTxQueueSize(txQueue);
         setRxQueueSize(rxQueue);
 
-        twai_general_config_t g_config = {.mode           = TWAI_MODE_NORMAL,
-                                          .tx_io          = (gpio_num_t)tx,
-                                          .rx_io          = (gpio_num_t)rx,
-                                          .clkout_io      = TWAI_IO_UNUSED,
-                                          .bus_off_io     = TWAI_IO_UNUSED,
-                                          .tx_queue_len   = txQueueSize,
-                                          .rx_queue_len   = rxQueueSize,
-                                          .alerts_enabled = TWAI_ALERT_NONE,
-                                          .clkout_divider = 0,
-                                    #if CONFIG_TWAI_ISR_IN_IRAM
-                                          .intr_flags     = ESP_INTR_FLAG_IRAM  };
-                                    #else
-                                          .intr_flags     = ESP_INTR_FLAG_LEVEL1};
-                                    #endif
+        // Value-initialised, then set by name: members that newer IDF versions add
+        // (controller_id, general_flags) stay zero on every IDF version.
+        twai_general_config_t g_config = {};
+        g_config.mode           = TWAI_MODE_NORMAL;
+        g_config.tx_io          = (gpio_num_t)tx;
+        g_config.rx_io          = (gpio_num_t)rx;
+        g_config.clkout_io      = TWAI_IO_UNUSED;
+        g_config.bus_off_io     = TWAI_IO_UNUSED;
+        g_config.tx_queue_len   = txQueueSize;
+        g_config.rx_queue_len   = rxQueueSize;
+        g_config.alerts_enabled = TWAI_ALERT_NONE;
+        g_config.clkout_divider = 0;
+    #if CONFIG_TWAI_ISR_IN_IRAM
+        g_config.intr_flags     = ESP_INTR_FLAG_IRAM;
+    #else
+        g_config.intr_flags     = ESP_INTR_FLAG_LEVEL1;
+    #endif
         // clang-format off
         twai_timing_config_t t_config[TWAI_SPEED_SIZE] = {
             #if (SOC_TWAI_BRP_MAX > 256)
